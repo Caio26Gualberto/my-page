@@ -657,8 +657,14 @@
   <li>Chaves de browser só valem nas origens permitidas. Uma CLI no pacote npm sobe source maps e marca deploys.</li>
 </ul>
 
-<h4>MCP</h4>
-<p>Um servidor MCP expõe 24 ferramentas de Monitor e Tasks para assistentes como Claude e Cursor. O <strong>auth faz o papel de servidor OAuth</strong>, com tela de consentimento e gestão de apps conectados.</p>
+<h4>Servidor MCP com OAuth</h4>
+<p>Um servidor MCP remoto expõe <strong>24 ferramentas</strong> de Monitor e Tasks (17 de leitura, 7 de escrita) para Claude Code e Cursor: cola-se o id de um erro e a IA busca a pilha, o trace, os logs da requisição e o card ligado.</p>
+<ul>
+  <li>Serviço .NET próprio, <strong>Streamable HTTP sem estado</strong>, com o SDK oficial do MCP e sem acesso a banco: chama as APIs em nome da pessoa.</li>
+  <li>O <strong>auth é o servidor OAuth 2.1</strong>: registro dinâmico de clientes, authorization code com PKCE S256 e metadados RFC 8414 e RFC 9728. O cliente conecta sozinho pelo navegador, com tela de consentimento.</li>
+  <li><strong>Sem repasse de token</strong>: o token do cliente só vale para o mcp. A cada ferramenta, ele é trocado no auth (token exchange, RFC 8693) por um token de API de 5 minutos com as permissões atuais da pessoa. Revogar o app ou mudar uma permissão vale já na próxima chamada.</li>
+  <li>Quatro escopos (<code>monitor:read/write</code>, <code>tasks:read/write</code>), valendo a interseção com as permissões da pessoa. Tela de apps conectados com revogação e auditoria.</li>
+</ul>
 
 <h4>Infraestrutura e entrega</h4>
 <ul>
@@ -692,8 +698,14 @@
   <li>Browser keys only work on allowed origins. A CLI in the npm package uploads source maps and marks deploys.</li>
 </ul>
 
-<h4>MCP</h4>
-<p>An MCP server exposes 24 Monitor and Tasks tools to assistants such as Claude and Cursor. <strong>auth acts as the OAuth server</strong>, with a consent screen and connected-app management.</p>
+<h4>MCP server with OAuth</h4>
+<p>A remote MCP server exposes <strong>24 tools</strong> for Monitor and Tasks (17 read, 7 write) to Claude Code and Cursor: paste an error id and the AI fetches the stack, the trace, the request logs and the linked card.</p>
+<ul>
+  <li>A dedicated .NET service, <strong>stateless Streamable HTTP</strong>, on the official MCP SDK and with no database access: it calls the APIs on the person's behalf.</li>
+  <li><strong>auth is the OAuth 2.1 server</strong>: dynamic client registration, authorization code with PKCE S256 and RFC 8414 and RFC 9728 metadata. The client connects on its own through the browser, with a consent screen.</li>
+  <li><strong>No token passthrough</strong>: the client's token is only valid for mcp. On every tool call it is exchanged at auth (token exchange, RFC 8693) for a 5-minute API token carrying the person's current permissions. Revoking the app or changing a permission takes effect on the very next call.</li>
+  <li>Four scopes (<code>monitor:read/write</code>, <code>tasks:read/write</code>), applied as the intersection with the person's permissions. A connected-apps screen with revocation and audit.</li>
+</ul>
 
 <h4>Infrastructure and delivery</h4>
 <ul>
